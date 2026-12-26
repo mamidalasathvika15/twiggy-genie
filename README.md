@@ -170,11 +170,12 @@ No failures in this run.
 
 ## Deploy on Render
 
-1. Push this repo to GitHub.
-2. In Render choose **New > Blueprint** and pick the repo. `render.yaml` creates the app and a Postgres database.
-3. Paste your LLM key when Render asks for `LLM_API_KEY`.
+1. Create a free Postgres project at neon.com and copy its connection string.
+2. Push this repo to GitHub.
+3. In Render choose **New > Blueprint** and pick the repo.
+4. Paste the Neon string as `DATABASE_URL` and your LLM key as `LLM_API_KEY`.
 
-Free Render services sleep after 15 idle minutes and take about a minute to wake. Point an uptime monitor at `/healthz` during judging. Free Render databases expire after 30 days.
+Free Render services sleep after 15 idle minutes and take about a minute to wake, so point an uptime monitor at `/healthz`. The database is on Neon because free Render databases expire after 30 days. The order simulator does not touch the database while no order is active, so Neon can sleep.
 
 ## Beyond the core
 

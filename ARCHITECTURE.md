@@ -78,7 +78,7 @@ A test plays a fully hostile model: it tries to order without a yes and to add c
 
 ETA = preparation time + travel time. Travel is straight-line distance × 1.3 for roads, at 25 km/h. A cart uses its slowest dish, since dishes cook side by side.
 
-A loop moves orders on every second, and reading an order also brings it up to date, so status stays right after the free host has slept. Each step is `UPDATE ... WHERE status = <old>`, so it cannot overwrite a cancel. Demo stages last 30 to 50 seconds.
+While any order is active, a loop moves orders on every second. With none, it leaves the database alone. Reading an order also brings it up to date, so status stays right after the free host has slept. Each step is `UPDATE ... WHERE status = <old>`, so it cannot overwrite a cancel. Demo stages last 30 to 50 seconds.
 
 `is_open` alone decides whether a restaurant takes orders, as the dataset README says. `open_hours` is shown but not enforced.
 

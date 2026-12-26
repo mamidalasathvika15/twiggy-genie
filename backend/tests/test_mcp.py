@@ -291,6 +291,23 @@ async def test_order_moves_through_every_state(mcp):
         assert (await m.fail("cancel_order", order_id=order["order_id"]))["code"] == "CANNOT_CANCEL"
 
 
+async def test_simulator_rests_when_no_order_is_active(mcp, monkeypatch):
+    with session_scope() as db:
+        orders.advance(db, now=utcnow() + timedelta(hours=2))  # finish everything
+    orders.simulate()
+    opened = []
+    monkeypatch.setattr(orders, "session_scope", lambda: opened.append(1) or session_scope())
+    orders._active.clear()
+    orders.simulate()
+    assert not opened
+    async with mcp() as m:
+        await m.ok("add_to_cart", dish_id="D0001")
+        await m.ok("place_order", confirmation_id=(await m.ok("preview_order"))["confirmation_id"])
+    assert orders._active.is_set()
+    orders.simulate()
+    assert opened and orders._active.is_set()
+
+
 def test_dataset_ids_are_unchanged():
     with session_scope() as db:
         assert db.query(Restaurant).count() == 120 and db.query(Dish).count() == 3000

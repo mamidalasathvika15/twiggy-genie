@@ -1,7 +1,5 @@
-# Render Blueprint: New > Blueprint > pick this repo. Creates the app and its database.
-databases:
-  - name: twiggy-db
-    plan: free
+# Render Blueprint: New > Blueprint > pick this repo. The database is a free Neon Postgres project,
+# because free Render databases expire after 30 days.
 services:
   - type: web
     name: twiggy-genie
@@ -10,9 +8,7 @@ services:
     healthCheckPath: /healthz
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: twiggy-db
-          property: connectionString
+        sync: false # the Neon connection string
       - key: COOKIE_SECURE
         value: "true"
       - key: LLM_API_KEY

@@ -36,7 +36,8 @@ _sqlite = settings.database_url.startswith("sqlite")
 engine = create_engine(
     settings.database_url,
     pool_pre_ping=True,
-    connect_args={"check_same_thread": False, "timeout": 15} if _sqlite else {},
+    # No server-side prepared statements: they can break behind a connection pooler such as Neon's.
+    connect_args={"check_same_thread": False, "timeout": 15} if _sqlite else {"prepare_threshold": None},
 )
 if _sqlite:
 

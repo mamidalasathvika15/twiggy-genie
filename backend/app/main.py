@@ -10,7 +10,6 @@ from starlette.middleware.cors import CORSMiddleware
 
 from .api import auth, chat, commerce
 from .config import settings
-from .db import session_scope
 from .errors import TwiggyError
 from .mcp_server import mcp, mcp_app
 from .seed import seed
@@ -21,15 +20,11 @@ logging.getLogger("httpx2").setLevel(logging.WARNING)  # one line per tool call 
 
 
 async def _simulator() -> None:
-    """Move orders along once a second."""
-
-    def tick() -> None:
-        with session_scope() as db:
-            orders.advance(db)
+    """Move orders along once a second, while there are any."""
 
     while True:
         try:
-            await run_in_threadpool(tick)
+            await run_in_threadpool(orders.simulate)
         except Exception:
             log.exception("simulator tick failed")
         await asyncio.sleep(1)

@@ -3,6 +3,7 @@
 import hashlib
 import json
 import secrets
+import threading
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
@@ -10,7 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from ..config import settings
-from ..db import utcnow
+from ..db import session_scope, utcnow
 from ..errors import TwiggyError
 from ..models import Confirmation, Dish, Order, OrderEvent, OrderItem, Profile
 from . import cart as carts
@@ -25,6 +26,23 @@ SECONDS_IN = {
     "OUT_FOR_DELIVERY": settings.sim_out_for_delivery,
 }
 CANCELLABLE = ("PLACED", "ACCEPTED")  # once the kitchen starts, food is being made
+
+
+# Is any order still moving? With none, the simulator leaves the database alone, so a serverless
+# database can go to sleep. Reading an order also advances it, so a missed wake-up does no harm.
+_active = threading.Event()
+_active.set()  # after a restart, look once
+
+
+def simulate() -> None:
+    """One simulator tick. Costs nothing when no order is active."""
+    if not _active.is_set():
+        return
+    _active.clear()
+    with session_scope() as db:
+        advance(db)
+        if db.scalars(select(Order.id).where(Order.next_change_at.is_not(None)).limit(1)).first():
+            _active.set()
 
 
 def _fingerprint(profile: Profile, cart: CartOut) -> str:
@@ -121,6 +139,7 @@ def place(db: Session, profile: Profile, confirmation_id: str) -> OrderOut:
     carts.clear(db, profile.user_id)
     db.flush()
     db.refresh(order)
+    _active.set()
     return order_out(db, order)
 
 
