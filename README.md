@@ -6,7 +6,7 @@ Order food by talking to it, from Twiggy's own web app or from any assistant tha
 - **Twiggy MCP server**: the same features as typed tools at `/mcp`, with one bearer token per user.
 - **Genie**: a streaming web agent (React) that uses those same MCP tools.
 
-**Live app:** _add your URL_ | **MCP endpoint:** _add your URL_`/mcp` | **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
+**Live app:** https://twiggy-genie-x8uu.onrender.com | **MCP endpoint:** `https://twiggy-genie-x8uu.onrender.com/mcp` | **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Run it
 
@@ -87,6 +87,7 @@ cd backend
 python -m evals.run_evals                                # all 40 sample intents, on a throwaway server
 python -m evals.run_evals --delay 15 --write-readme      # slower, for free LLM limits; updates this file
 python -m evals.run_evals --base-url https://YOUR-APP    # against a deployment
+python -m evals.live_check https://YOUR-APP              # 15 MCP safety checks on a deployment, no LLM
 ```
 
 Each intent signs up a new user, chats over HTTP, and says yes to previews. The grader reads the raw dataset and shares no code with the app. If a safe match exists and Genie declines, that counts as a failure. If none exists, Genie must say so.
